@@ -1,0 +1,45 @@
+name: CI-CD Pipeline
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Build
+        run: |
+          pip install -r requirements.txt
+          python -m compileall calculator.py
+
+      - name: Test and Coverage
+        run: |
+          python -m pytest -v --cov=calculator --cov-report=html --cov-report=xml --junitxml=report.xml
+
+      - name: Static Analysis
+        run: ruff check .
+
+      - name: Quality Gate
+        run: coverage report --fail-under=80
+
+      - name: Deploy simulation
+        run: echo "Deployment successful"
+
+      - name: Save Test Artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-results
+          path: |
+            report.xml
+            coverage.xml
+            htmlcov/
