@@ -1,5 +1,6 @@
-def add(a, b):
-    return a + b
+import pytest
+
+from calculator import add, divide, multiply, subtract
 
 
 def subtract(a, b):
